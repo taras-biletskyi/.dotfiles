@@ -1,129 +1,135 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "formatter": true,
-  "plugin": ["opencode-vibeguard", "opencode-claude-auth@latest"],
+  "plugins": ["opencode-vibeguard", "opencode-claude-auth@latest"],
   "lsp": {
     "yaml": {
       "command": ["yaml-language-server", "--stdio"],
-      "extensions": [".yaml", ".yml"]
+      "extensions": [".yaml", ".yml"],
     },
     "elixir": {
       "command": ["expert", "--stdio"],
-      "extensions": [".ex", ".exs"]
+      "extensions": [".ex", ".exs"],
     },
     "elixir-ls": {
-      "disabled": true
-    }
+      "disabled": true,
+    },
   },
   // Reuse repo docs/rules
-  "instructions": [
-    "AGENTS.md",
-    "README.md",
-    "CONTRIBUTING.md",
-    "docs/**/*.md"
-  ],
+  "instructions": ["AGENTS.md", "README.md", "CONTRIBUTING.md", "docs/**/*.md"],
 
   "share": "disabled",
   "mcp": {
-    "dev-starrocks": {
-      "type": "local",
-      "command": [
-        "bash",
-        "/home/taras/work/blinq/repos/starrocks/mcp/starrocks-mcp.sh"
-      ],
-      "enabled": false,
-      "timeout": 60000
-    },
-    "dev-postgres": {
-      "type": "local",
-      "command": [
-        "bash",
-        "/home/taras/.config/opencode/dev-postgres-mcp.sh"
-      ],
-      "enabled": false,
-      "timeout": 30000
-    },
-    "dev-prometheus": {
-      "type": "local",
-      "command": [
-        "docker", "run", "--rm", "-i",
-        "--network", "host",
-        "-e", "PROMETHEUS_MCP_SERVER_PROMETHEUS_URL",
-        "ghcr.io/tjhop/prometheus-mcp-server:latest"
-      ],
-      "environment": {
-        "PROMETHEUS_MCP_SERVER_PROMETHEUS_URL": "<FILL_ME_IN>"
+    "servers": {
+      "dev-starrocks": {
+        "type": "local",
+        "command": [
+          "bash",
+          "/home/taras/work/blinq/repos/starrocks/mcp/starrocks-mcp.sh",
+        ],
       },
-      "enabled": false
-    }
+      "dev-postgres": {
+        "type": "local",
+        "command": ["bash", "/home/taras/.config/opencode/dev-postgres-mcp.sh"],
+      },
+      "dev-prometheus": {
+        "type": "local",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "-i",
+          "--network",
+          "host",
+          "-e",
+          "PROMETHEUS_MCP_SERVER_PROMETHEUS_URL",
+          "ghcr.io/tjhop/prometheus-mcp-server:latest",
+        ],
+        "environment": {
+          "PROMETHEUS_MCP_SERVER_PROMETHEUS_URL": "https://dev-prometheus.tailee7ffb.ts.net",
+        },
+      },
+    },
   },
-  "permission": {
-    // Ask by default for all tools that support a flat permission.
-    "read": "ask",
-    "glob": "allow",
-    "grep": "allow",
-    "list": "allow",
-    "edit": "ask",
-    "todowrite": "ask",
-    "question": "ask",
-    "webfetch": "ask",
-    "websearch": "ask",
-    "task": "ask",
-    "skill": "allow",
-    "external_directory": "ask",
+  "permissions": [
+    // Global default: require approval for everything
+    { "action": "*", "resource": "*", "effect": "ask" },
 
-    "bash": {
-      // Default: ask for every shell command unless explicitly allowed/denied.
-      "*": "ask",
+    // Tool permissions
+    { "action": "read", "resource": "*", "effect": "ask" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "list", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "todowrite", "resource": "*", "effect": "ask" },
+    { "action": "question", "resource": "*", "effect": "ask" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+    { "action": "subagent", "resource": "*", "effect": "ask" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
 
-      // Safe inspection commands
-      "pwd": "allow",
-      "ls*": "allow",
-      "cat*": "allow",
-      "rg*": "allow",
-      "grep*": "allow",
-      "find*": "ask",
+    // Default shell policy
+    { "action": "shell", "resource": "*", "effect": "ask" },
 
-      // Git read-only commands
-      "git status*": "allow",
-      "git diff*": "allow",
-      "git log*": "allow",
-      "git show*": "allow",
-      "git branch*": "allow",
-      "git remote -v": "allow",
+    // Inspection commands
+    { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "cat *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "find *", "effect": "ask" },
 
-      // Git write/destructive commands: hard block
-      "git add*": "ask",
-      "git commit*": "ask",
-      "git push*": "ask",
-      "git pull*": "ask",
-      "git fetch*": "ask",
-      "git merge*": "ask",
-      "git rebase*": "ask",
-      "git checkout*": "ask",
-      "git switch*": "ask",
-      "git reset*": "ask",
-      "git restore*": "ask",
-      "git clean*": "ask",
-      "git stash*": "ask",
-      "git tag*": "ask",
+    // Git read-only commands
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git remote -v", "effect": "allow" },
 
-      // Extra “no oopsie” shell blocks
-      "rm*": "deny",
-      "mv*": "ask",
-      "cp*": "ask",
-      "chmod*": "ask",
-      "chown*": "deny",
+    // Git branch: require approval except for inspection
+    { "action": "shell", "resource": "git branch *", "effect": "ask" },
+    { "action": "shell", "resource": "git branch", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --list", "effect": "allow" },
+    { "action": "shell", "resource": "git branch -a", "effect": "allow" },
+    { "action": "shell", "resource": "git branch -v", "effect": "allow" },
+    { "action": "shell", "resource": "git branch -vv", "effect": "allow" },
 
-      // Infra commands: ask/block by default
-      "kubectl*": "ask",
-      "helm*": "ask",
-      "terraform*": "ask",
-      "tofu*": "ask",
-      "aws*": "ask",
-      "docker compose down*": "ask",
-      "docker rm*": "ask",
-      "docker rmi*": "ask"
-    }
+    // Git write/destructive commands: require approval
+    { "action": "shell", "resource": "git add *", "effect": "ask" },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git pull *", "effect": "ask" },
+    { "action": "shell", "resource": "git fetch *", "effect": "ask" },
+    { "action": "shell", "resource": "git merge *", "effect": "ask" },
+    { "action": "shell", "resource": "git rebase *", "effect": "ask" },
+    { "action": "shell", "resource": "git checkout *", "effect": "ask" },
+    { "action": "shell", "resource": "git switch *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset *", "effect": "ask" },
+    { "action": "shell", "resource": "git restore *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "git stash *", "effect": "ask" },
+    { "action": "shell", "resource": "git tag *", "effect": "ask" },
+
+    // Filesystem modifications
+    { "action": "shell", "resource": "rm *", "effect": "deny" },
+    { "action": "shell", "resource": "mv *", "effect": "ask" },
+    { "action": "shell", "resource": "cp *", "effect": "ask" },
+    { "action": "shell", "resource": "chmod *", "effect": "ask" },
+    { "action": "shell", "resource": "chown *", "effect": "deny" },
+
+    // Infrastructure commands
+    { "action": "shell", "resource": "kubectl *", "effect": "ask" },
+    { "action": "shell", "resource": "helm *", "effect": "ask" },
+    { "action": "shell", "resource": "terraform *", "effect": "ask" },
+    { "action": "shell", "resource": "tofu *", "effect": "ask" },
+    { "action": "shell", "resource": "aws *", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose down *", "effect": "ask" },
+    { "action": "shell", "resource": "docker rm *", "effect": "ask" },
+    { "action": "shell", "resource": "docker rmi *", "effect": "ask" },
+  ],
+
+  "experimental": {
+    "todo": true,
   },
 }
