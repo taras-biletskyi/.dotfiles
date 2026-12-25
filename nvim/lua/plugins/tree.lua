@@ -1,4 +1,7 @@
 -- Additionaly need to install language packs vis :TSInstall
+
+-- No zsh parser exists; bash is close enough (also covers ctrl+x ctrl+e buffers)
+vim.treesitter.language.register("bash", "zsh")
 require("nvim-treesitter.configs").setup({
 	modules = {},
 	sync_install = false,
