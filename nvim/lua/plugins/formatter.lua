@@ -12,7 +12,14 @@ require("conform").setup({
 		},
 		shfmt = {
 			command = "shfmt",
-			args = { "-s", "-ci", "-bn", "-i=4", "-sr", "$FILENAME" },
+			args = function(_, ctx)
+				local ft = vim.bo[ctx.buf].filetype
+				-- shfmt has no zsh dialect; bash is the closest. Setting -ln explicitly
+				-- avoids relying on the file extension (e.g. ctrl+x ctrl+e temp files).
+				local lang = (ft == "sh" or ft == "bash" or ft == "zsh") and "bash" or "auto"
+				return { "-ln=" .. lang, "-s", "-ci", "-bn", "-i=4", "-sr", "-" }
+			end,
+			stdin = true,
 		},
 		luaformat = {
 			command = "stylua",
@@ -45,6 +52,8 @@ require("conform").setup({
 		},
 		lua = { "luaformat" },
 		sh = { "shfmt" },
+		bash = { "shfmt" },
+		zsh = { "shfmt" },
 		markdown = { "md" },
 		yaml = { "prettier" },
 		sql = { "sqlformatter" },
