@@ -111,7 +111,7 @@ plugins=(
     pip
     zsh-completions
     zsh-autosuggestions
-    zsh-syntax-highlighting
+    fast-syntax-highlighting
     history-substring-search
     colored-man-pages
     docker
