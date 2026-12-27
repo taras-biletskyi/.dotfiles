@@ -221,9 +221,13 @@ vim.cmd([[
 
 -- activate :LspInfo float border
 local _border = "rounded"
-require("lspconfig.ui.windows").default_options = {
-	border = _border,
-}
+-- newer nvim-lspconfig dropped :LspInfo (and this module) in favour of `:checkhealth vim.lsp`
+local lsp_windows_ok, lsp_windows = pcall(require, "lspconfig.ui.windows")
+if lsp_windows_ok then
+	lsp_windows.default_options = {
+		border = _border,
+	}
+end
 vim.cmd([[highlight! LspInfoBorder guifg=#ebdbb2 guibg=#1d2021]])
 
 vim.cmd([[
