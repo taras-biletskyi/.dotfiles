@@ -1,5 +1,7 @@
 log_level = "warn"
 position = "Top"
+# ashell >= 0.9 derives units from the locale (en_US = Fahrenheit/mph); en-GB keeps English text with metric units
+region = "en-GB"
 
 [modules]
 left = ["appLauncher", "Workspaces"]
@@ -31,6 +33,7 @@ alert_threshold = 80
 warn_threshold = 69
 alert_threshold = 80
 sensor = "amdgpu edge"
+units = "Celsius"
 # ============================================================================ #
 [keyboard_layout.labels]
 "English (US)" = "en"

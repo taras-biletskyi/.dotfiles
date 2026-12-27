@@ -269,3 +269,9 @@ Result: config loads, no startup crash. Findings and what was done:
   `fd`, `jsregexp`, node/perl/ruby providers, `dressing.nvim`, `mini.icons` are optional (`sudo dnf install fd-find` is the only useful one for telescope).
 - `copilot: Copilot LSP client not available` is expected if checked before Copilot loaded (it attaches on insert); recheck inside a buffer in insert mode if it still fails.
 - Lesson recorded: `git commit -- <path>` commits the *whole file* ignoring the staged hunk; a commit accidentally included the user's unrelated markdown-preview edit and was redone (`git reset --soft` + `git add -p`). Use `git add -p` then plain `git commit`.
+
+## 17. ashell 0.12 shows Fahrenheit (2026-12-28)
+
+ashell >= 0.9 derives the unit system from `region` (default `$LC_TIME`/`$LANG`); this machine has `en_US.UTF-8` → Fahrenheit and mph, whereas 0.8 always used Celsius.
+Fix in `fedora/ashell/config.toml`: top-level `region = "en-GB"` (metric units, English text; covers the weather badge, which has no own temperature option) and `[system_info.temperature] units = "Celsius"`.
+The thresholds (69/80) are interpreted in the configured unit. Applies on ashell restart (or its config hot reload). If the bar ever falls back to default look, a parse error in this file is the cause (ashell then ignores the *whole* file); run `ashell` from a terminal to see it.
