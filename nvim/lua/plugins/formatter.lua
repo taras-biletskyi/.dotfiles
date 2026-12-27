@@ -44,6 +44,7 @@ require("conform").setup({
 	},
 	formatters_by_ft = {
 		c = { "clang" },
+		cpp = { "clang" },
 		java = {"palantir"},
 		python = { "py" },
 		go = {
