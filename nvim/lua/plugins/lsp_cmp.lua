@@ -163,6 +163,7 @@ local servers = {
 	"jdtls",
 	"nixd",
 	"hyprls",
+	"expert",
 }
 -- Initializes pyright, rust_analyzer lsp server
 -- Mappings.
@@ -310,6 +311,12 @@ vim.lsp.config("jdtls", {
 			},
 		},
 	},
+})
+
+vim.lsp.config("expert", {
+	cmd = { "expert", "--stdio" },
+	root_markers = { "mix.exs", ".git" },
+	filetypes = { "elixir", "eelixir", "heex" },
 })
 
 vim.lsp.config("clangd", {
