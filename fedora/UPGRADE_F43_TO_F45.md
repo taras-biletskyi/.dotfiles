@@ -214,3 +214,13 @@ Hyprland Lua config verified with `--verify-config` in an F45 container; nvim tr
 Not started / still to do, in order: `dnf upgrade --refresh` on F43 + reboot → remove solopasha Hyprland packages/repo → dry-run `distro-sync` → `system-upgrade download` → offline upgrade → §1 step 6 onwards → §4 finish steps → §6 (pyright via uv, ashell 0.12.1) → §8 mic tests.
 Left unmerged on purpose: this branch has not been merged to `main`; after the upgrade is proven, merge it (the old `hyprland.conf` can then be dropped).
 Uncommitted user changes that were never touched: `.zshrc`, `nvim/lua/plugins/gitsigns.lua`, the markdown-preview hunk in `nvim/lua/plugins.lua`, `opencode/vibeguard.config.json`, untracked `k9s/config.yml`, `nvim/spell/`.
+
+## 12. Gotchas found while actually upgrading (2026-12-28)
+
+- **Removing the solopasha Hyprland stack with `dnf remove` also removes "unused dependencies" you still use**: `brightnessctl grim slurp playerctl wofi` (plus `kitty*`, `wlr-randr`, `libseat`, `newt`, ...),
+  because `hyprland` was their only requirer. They are used by `hyprland.lua` (brightness keys, screenshots, media keys, launcher). Reinstall explicitly (`sudo dnf install brightnessctl grim slurp playerctl wofi`) so they are marked user-installed.
+  `kitty` was dropped on purpose (terminal is alacritty).
+- **`distro-sync --releasever=45` needs `--allowerasing`** even after the Hyprland packages are gone: F43's compat packages `gpgme2` / `gpgme2pp` don't exist in F45 (`poppler` moves to `gpgme` 2.x + `gpgmepp`).
+  The same dry run also drops the old `kernel 6.17.1` (just an old installonly kernel; 6.19.7 and 7.3.6 stay) and `low-memory-monitor` (gone in F45, harmless), and **downgrades `postgresql*` 18.6 → 18.3** (F45 repo lags F43 updates; same major version, data dir compatible) and `tmux` 3.8-3 → 3.8-2.
+  Use: `sudo dnf system-upgrade download --releasever=45 --allowerasing`. Dry run output: 117 install, 2253 upgrade, 7 remove, 5 downgrade, 3 GiB download.
+- A F43 kernel 7.3.6 was installed by the pre-upgrade `dnf upgrade`; the machine was booted on it for the removal step.
