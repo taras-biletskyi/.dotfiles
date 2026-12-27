@@ -370,3 +370,10 @@ Review idea: go top to bottom, read the linked notes only for the version range 
 - tmux `$TERM` ERROR remains: `.zshrc:186` `export TERM="xterm-256color"` (the user's uncommitted file). Remove it, tmux sets `tmux-256color` itself.
 - Cosmetic leftovers: `sqlfluff` for conform's sql formatter, `jsregexp` for LuaSnip, `mini.icons`, `dressing.nvim`/`diffview-plus` for gitlab.nvim, the which-key overlap warnings.
 
+
+## 20. Sweep of the other tracked apps (2026-12-28)
+
+Checked against `files_to_track.txt` after the upgrade, nothing needed changing:
+- `alacritty` 0.17: `alacritty migrate --dry-run` reports no deprecated keys. `tmux` 3.8 loads `.tmux.conf` with no errors. `zsh -n ~/.zshrc` and `git config --list` are fine. k9s 0.51 uses the linked `config.yaml`, lazydocker runs.
+- Running as expected: `kmonad.service`, `swaync.service`, `hypridle`, `awww-daemon`, `ashell`. `random-wallpaper.timer` fires every ~30 min and `awww query` shows the new wallpaper on both outputs.
+- Stale `files_to_track.txt` entries (pre-existing, harmless): `~/.config/hyprpanel/config.json`, `~/.config/mako/config` (mako is not installed, swaync is used), the two `opencode/postgres-dev-*` files, and `~/.oh-my-zsh/oh-my-zsh.sh` (oh-my-zsh updates itself, the repo copy is an older customised version, so it is intentionally not linked). `k9s/config.yml` in the repo is an untracked leftover, the live file is `k9s/config.yaml`.
