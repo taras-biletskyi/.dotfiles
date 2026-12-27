@@ -245,3 +245,11 @@ Uncommitted user changes that were never touched: `.zshrc`, `nvim/lua/plugins/gi
 - `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` on the real machine: `config ok`.
 - GDM sessions: `hyprland.desktop` (Exec=/usr/bin/start-hyprland) and `hyprland-uwsm.desktop`. Use the plain **Hyprland** one (the old setup used plain `Hyprland`; uwsm is not used by this config).
 - ashell 0.12.1 downloaded from the GitHub release (`ashell-x86_64-unknown-linux-gnu.tar.xz`), runs, no missing libs. Install to `/usr/local/bin/ashell` (replaces 0.8.0). Config compat 0.8 → 0.12 still to be checked inside a Hyprland session.
+
+## 15. First Hyprland 0.57 session (2026-12-28)
+
+User tested everything in the checklist: bar, workspaces, wallpaper, binds (incl. monitor switching and resize), screenshots, volume/brightness all work. **Only the power button does not work.**
+Likely cause (unchecked): `/etc/systemd/logind.conf.d/` does not exist and no `HandlePowerKey` is set anywhere, so logind handles the button itself (poweroff/GNOME dialog) before the `XF86PowerOff` bind
+in `hyprland.lua` ever matters. `fedora_wayland_stuff.sh` has a header "turn off default power button behaviour" with only a link and no commands, i.e. the setting was never recorded (or lost with the fresh F45 state).
+Fix to try: `sudo mkdir -p /etc/systemd/logind.conf.d && printf '[Login]\nHandlePowerKey=ignore\n' | sudo tee /etc/systemd/logind.conf.d/power-key.conf`, then reboot (do not restart systemd-logind in a live session). The user said they will handle this themselves.
+Also in GNOME, gsd-power may still grab the key; that only matters in the GNOME session.
