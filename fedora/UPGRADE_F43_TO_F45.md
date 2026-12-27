@@ -235,3 +235,13 @@ Uncommitted user changes that were never touched: `.zshrc`, `nvim/lua/plugins/gi
 - `random-wallpaper.service` fails with 127 until `awww` is installed (expected).
 - `brightnessctl grim slurp playerctl wofi` were reinstalled (F45 builds). `ashell` is still 0.8.0 in `/usr/local/bin` and must be replaced.
 - lionheartp/Hyprland COPR has F45 x86_64 builds of: hyprland hyprlock hypridle hyprpicker xdg-desktop-portal-hyprland awww hyprland-guiutils hyprlauncher hyprpolkitagent hyprshutdown uwsm (and more).
+
+## 14. Hyprland reinstall on F45 (2026-12-28 ~01:15)
+
+- Installed from lionheartp/Hyprland: hyprland 0.57.2-5, hyprlock 0.9.8, hypridle 0.1.8, hyprpicker 0.4.8, xdg-desktop-portal-hyprland 1.5.0, hyprland-guiutils 0.2.2, awww 0.12.1, aquamarine 0.16, hyprutils 0.14.5, hyprtoolkit, hyprwire, uwsm 0.27.2.
+  Weak deps pulled in `kitty`, `hyprland-uwsm` and `shader-slang` (65 MB, can be removed with `--setopt=install_weak_deps=False` next time; kitty is unused, alacritty is the terminal).
+- Vendor-policy prompt: answered default (4, allow vendor change both directions) for the COPR; GPG key `97E2 3476 ... 2C4B2995` imported.
+- `ln -s ~/.dotfiles/fedora/hyprland.lua ~/.config/hypr/hyprland.lua` done. `hyprland.conf` is still linked beside it (ignored by 0.57).
+- `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` on the real machine: `config ok`.
+- GDM sessions: `hyprland.desktop` (Exec=/usr/bin/start-hyprland) and `hyprland-uwsm.desktop`. Use the plain **Hyprland** one (the old setup used plain `Hyprland`; uwsm is not used by this config).
+- ashell 0.12.1 downloaded from the GitHub release (`ashell-x86_64-unknown-linux-gnu.tar.xz`), runs, no missing libs. Install to `/usr/local/bin/ashell` (replaces 0.8.0). Config compat 0.8 → 0.12 still to be checked inside a Hyprland session.
