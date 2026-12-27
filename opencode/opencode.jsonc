@@ -22,6 +22,7 @@
   "mcp": {
     "servers": {
       "dev-starrocks": {
+        "disabled": true,
         "type": "local",
         "command": [
           "bash",
@@ -29,10 +30,12 @@
         ],
       },
       "dev-postgres": {
+        "disabled": true,
         "type": "local",
         "command": ["bash", "/home/taras/.config/opencode/dev-postgres-mcp.sh"],
       },
       "dev-prometheus": {
+        "disabled": true,
         "type": "local",
         "command": [
           "docker",
