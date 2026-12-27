@@ -358,3 +358,15 @@ Review idea: go top to bottom, read the linked notes only for the version range 
 | [ ] | ashell (hand-installed, not rpm) | 0.8.0 | 0.12.1 | https://github.com/MalpenZibo/ashell/releases (0.9 palette refactor, 0.10 `[logging]` + unknown-field warnings, 0.12 region/units, Hyprland 0.57 support) |
 | [ ] | neovim plugins | per `lazy-lock.json` (local) | not updated yet | run `:Lazy update` deliberately, then read each plugin's releases; old lock copy is in the backup snapshot `home-f43-pre-upgrade` |
 | [ ] | kmonad, aws-cli, k3d, bluetui, stylua, taplo, lua-language-server, opencode, serena | unchanged | unchanged | hand-installed binaries, update on your own schedule |
+
+## 19. nvim 0.13 second `:checkhealth`, treesitter switch done (2026-12-28)
+
+- **nvim-treesitter is now on `main`**: parsers and queries live in `~/.local/share/nvim/site/{parser,queries}` (320 parsers, more than the 53 in `tree.lua`, so a bigger set was installed by hand), `tree-sitter-cli` is Fedora's 0.26.11 (`/usr/bin/tree-sitter`), `:checkhealth nvim-treesitter` is all OK (the legend H L F I J is only the layout of the new health page). The `vim.treesitter` section is OK too.
+- Still only deprecation warnings from plugins, none of ours: `vim.F.if_nil` (plenary, via telescope; removed in nvim 0.15) and `vim.validate{}` (cmp-buffer; removed in 1.0). Nothing to do until upstream releases.
+- **Not fixed yet** (user steps): `gopls`, `terraform-ls`, `docker-compose-langserver` (commands in the chat, `sudo dnf install gopls terraform-ls`, `sudo npm i -g @microsoft/compose-language-service`); `cmake-language-server` and `nixd` are skipped on purpose.
+- `copilot`: client runs, but "NotSignedIn" although `~/.config/github-copilot/auth.db` exists -> run `:Copilot auth signin` once (the new language server 1.582 may not read the old token).
+- `dap.adapters.lldb` pointed at a macOS Homebrew path. Now uses `lldb-dap` from `$PATH` when present (`sudo dnf install lldb`), else the old path.
+- Python provider: ERROR is only "no `neovim` module" for `/usr/bin/python3`. Either `uv tool install pynvim` is not enough (needs to be importable), so simplest is to ignore it or set `vim.g.loaded_python3_provider = 0`; nothing in the config uses the provider.
+- tmux `$TERM` ERROR remains: `.zshrc:186` `export TERM="xterm-256color"` (the user's uncommitted file). Remove it, tmux sets `tmux-256color` itself.
+- Cosmetic leftovers: `sqlfluff` for conform's sql formatter, `jsregexp` for LuaSnip, `mini.icons`, `dressing.nvim`/`diffview-plus` for gitlab.nvim, the which-key overlap warnings.
+
