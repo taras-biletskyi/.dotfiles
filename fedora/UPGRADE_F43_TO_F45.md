@@ -275,3 +275,86 @@ Result: config loads, no startup crash. Findings and what was done:
 ashell >= 0.9 derives the unit system from `region` (default `$LC_TIME`/`$LANG`); this machine has `en_US.UTF-8` → Fahrenheit and mph, whereas 0.8 always used Celsius.
 Fix in `fedora/ashell/config.toml`: top-level `region = "en-GB"` (metric units, English text; covers the weather badge, which has no own temperature option) and `[system_info.temperature] units = "Celsius"`.
 The thresholds (69/80) are interpreted in the configured unit. Applies on ashell restart (or its config hot reload). If the bar ever falls back to default look, a parse error in this file is the cause (ashell then ignores the *whole* file); run `ashell` from a terminal to see it.
+
+## 18. What changed per app (F43 -> F45) - review list
+
+Generated 2026-12-28 from dnf history (transactions 62, 63, 65) and the current rpm database, not typed by hand. "F43" = the version actually installed before the upgrade.
+Fedora-level changes to read once: https://fedoraproject.org/wiki/Releases/44/ChangeSet and https://fedoraproject.org/wiki/Releases/45/ChangeSet
+Review idea: go top to bottom, read the linked notes only for the version range shown, and for each change decide: adopt (add to dotfiles), ignore, or pin. Tick items off in the `[ ]` column.
+
+| done | package | F43 | F45 | where to read what's new |
+|---|---|---|---|---|
+| | **Editor & terminal tools** | | | |
+| [ ] | neovim | 0.11.6-1 | 0.13.0-2 | https://github.com/neovim/neovim/releases (v0.12.0, v0.13.0; in nvim: `:help news`, `:help deprecated`) |
+| [ ] | tree-sitter-cli | 0.25.10-1 | 0.26.11-1 | https://github.com/tree-sitter/tree-sitter/releases (0.26.x) |
+| [ ] | tmux | 3.5a-7 | 3.8-2 | https://github.com/tmux/tmux/blob/master/CHANGES |
+| [ ] | alacritty | 0.16.1-2 | 0.17.0-2 | https://github.com/alacritty/alacritty/blob/master/CHANGELOG.md |
+| [ ] | zsh | 5.9-18 | 5.9.2-3 | https://zsh.sourceforge.io/releases.html (NEWS) |
+| [ ] | fzf | 0.67.0-1 | 0.76.0-1 | https://github.com/junegunn/fzf/blob/master/CHANGELOG.md (0.67 -> 0.76: many new options) |
+| [ ] | ripgrep | 14.1.1-3 | 15.2.0-1 | https://github.com/BurntSushi/ripgrep/blob/master/CHANGELOG.md (14 -> 15) |
+| [ ] | jq | 1.8.1-1 | 1.8.2-5 | https://github.com/jqlang/jq/blob/master/NEWS.md |
+| [ ] | git | 2.53.0-1 | 2.98.0-1 | https://github.com/git/git/tree/master/Documentation/RelNotes |
+| [ ] | git-delta | 0.18.2-13 | 0.23.0-2 | https://github.com/dandavison/delta/releases (lazygit pager uses it) |
+| [ ] | lazygit | 0.60.0-1 | 0.68.0-1 | https://github.com/jesseduffield/lazygit/releases (0.62 keybinding change, 0.64 pagers -> diffRenderers auto-migration) |
+| [ ] | k9s | 0.50.18-1 | 0.51.0-3 | https://github.com/derailed/k9s/releases |
+| [ ] | gh | 2.87.3-1 | 2.104.0-1 | https://github.com/cli/cli/releases |
+| [ ] | uv | 0.10.6-1 | 0.13.14-2 | https://github.com/astral-sh/uv/blob/main/CHANGELOG.md |
+| [ ] | claude-code | 2.1.326-1 | 2.1.352-1 | https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md |
+| | **Hyprland desktop stack (solopasha COPR -> lionheartp COPR)** | | | |
+| [ ] | hyprland | 0.51.1-3 | 0.57.2-5 | https://github.com/hyprwm/Hyprland/releases (0.52..0.57.2) + https://wiki.hypr.land (Lua config docs, `hl.*` API) |
+| [ ] | hyprlock | 0.9.2-3 | 0.9.8-2 | https://github.com/hyprwm/hyprlock/releases |
+| [ ] | hypridle | 0.1.7-3 | 0.1.8-1 | https://github.com/hyprwm/hypridle/releases |
+| [ ] | hyprpicker | 0.4.5-4 | 0.4.8-1 | https://github.com/hyprwm/hyprpicker/releases |
+| [ ] | hyprland-guiutils | (new; F43 had hyprland-qtutils) | 0.2.2-5 | new package (replaces hyprland-qtutils): https://github.com/hyprwm/hyprland-guiutils |
+| [ ] | xdg-desktop-portal-hyprland | 1.3.11-1 | 1.5.0-4 | https://github.com/hyprwm/xdg-desktop-portal-hyprland/releases |
+| [ ] | aquamarine | 0.9.5-2 | 0.16.0-1 | https://github.com/hyprwm/aquamarine/releases |
+| [ ] | hyprutils | 0.10.0-1 | 0.14.5-1 | https://github.com/hyprwm/hyprutils/releases |
+| [ ] | hyprlang | 0.6.4-12 | 0.6.8-4 | https://github.com/hyprwm/hyprlang/releases |
+| [ ] | hyprcursor | 0.1.13-1 | 0.1.14-1 | https://github.com/hyprwm/hyprcursor/releases |
+| [ ] | hyprgraphics | 0.2.0-11 | 0.9.0-1 | https://github.com/hyprwm/hyprgraphics/releases |
+| [ ] | uwsm | 0.23.3-3 | 0.27.2-1 | https://github.com/Vladimir-csp/uwsm/releases (installed as a weak dep, session not used) |
+| [ ] | awww | (new; F43 had swww 0.11.2) | 0.12.1-1 | replaces swww (0.11.2): https://codeberg.org/LGFae/awww/releases (0.12.0 breaking: cache dir, `query` format, `--json`) |
+| [ ] | wofi | 1.5.3-1 | 1.5.3-3 | https://hg.sr.ht/~scoopta/wofi (rebuild only) |
+| [ ] | grim | 1.5.0-2 | 1.5.0-4 | https://git.sr.ht/~emersion/grim/refs (rebuild only) |
+| [ ] | slurp | 1.5.0-5 | 1.5.0-7 | https://github.com/emersion/slurp/releases (rebuild only) |
+| [ ] | swappy | 1.5.1-7 | 1.5.1-9 | https://github.com/jtheoof/swappy/releases (rebuild only) |
+| [ ] | wl-clipboard | 2.2.1-5 | 2.3.0-2 | https://github.com/bugaevc/wl-clipboard/releases |
+| [ ] | clipman | 1.6.4-5 | 1.6.4-10 | https://github.com/chmouel/clipman/releases (rebuild only) |
+| [ ] | SwayNotificationCenter | 0.10.1-2 | 0.12.6-1 | https://github.com/ErikReider/SwayNotificationCenter/releases (0.12: icon sizes moved to CSS) |
+| [ ] | brightnessctl | 0.5.1-14 | 0.5.1-17 | rebuild only |
+| [ ] | playerctl | 2.4.1-11 | 2.4.1-13 | rebuild only |
+| [ ] | nm-connection-editor | 1.36.0-6 | 1.36.0-8 | rebuild only |
+| | **Dev toolchains & containers** | | | |
+| [ ] | golang-bin | 1.26.1-1 | 1.27.5-2 | https://go.dev/doc/go1.27 (F43 already had 1.26 from rawhide) |
+| [ ] | rust | 1.94.0-1 | 1.100.1-1 | https://github.com/rust-lang/rust/blob/master/RELEASES.md (1.94 -> 1.100) |
+| [ ] | cargo | 1.94.0-1 | 1.100.1-1 | same as rust |
+| [ ] | python3 | 3.14.3-1 | 3.15.3-1 | https://docs.python.org/3.15/whatsnew/3.15.html (3.14 -> 3.15; pyright/nodeenv break, use `uv tool install`) |
+| [ ] | nodejs | 22.22.0-2 | 22.23.4-5 | https://nodejs.org/en/blog/release (22.x LTS patch releases) |
+| [ ] | java-25-openjdk-headless | 25.0.2.0.10-3 | 25.0.5.1.2-1.1 | https://openjdk.org/projects/jdk/25/ (patch updates) |
+| [ ] | terraform | 1.15.8-1 | 1.17.3-1 | https://github.com/hashicorp/terraform/blob/main/CHANGELOG.md (1.15 -> 1.17) |
+| [ ] | kubernetes1.35-client | 1.35.2-1 | 1.35.12-1 | https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.35.md |
+| [ ] | helm | 3.19.0-1 | 4.3.3-2 | https://github.com/helm/helm/releases (3 -> 4 major: https://helm.sh/docs/overview/) |
+| [ ] | podman | 5.8.1-1 | 6.2.1-1 | https://github.com/containers/podman/releases (5 -> 6 major) |
+| [ ] | docker-ce | 29.3.1-1 | 29.10.2-1 | https://docs.docker.com/engine/release-notes/29/ |
+| [ ] | postgresql | 18.3-1 | 18.3-12 | https://www.postgresql.org/docs/release/ (client libs only; F45 repo lags F43 updates: 18.6 -> 18.3) |
+| [ ] | mysql | 8.4.8-1 | 9.7.4.1-1 | https://dev.mysql.com/doc/relnotes/mysql/9.7/en/ (8.4 server+client -> 9.7 client only) |
+| | **Audio, Bluetooth, system** | | | |
+| [ ] | pipewire | 1.4.10-1 | 1.6.12-1 | https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/master/NEWS (1.4 -> 1.6) |
+| [ ] | wireplumber | 0.5.13-1 | 0.5.19-1 | https://gitlab.freedesktop.org/pipewire/wireplumber/-/blob/master/NEWS.rst |
+| [ ] | bluez | 5.86-4 | 5.88-1 | https://git.kernel.org/pub/scm/bluetooth/bluez.git/tree/ChangeLog |
+| [ ] | kernel-core | 7.3.6-100 | 7.3.11-300 | https://kernelnewbies.org/LinuxChanges (F43 already ran 7.3.6; 7.3.11 is a patch bump, the stable F44/F45 kernel is the same series) |
+| [ ] | systemd | 258.7-1 | 262.2-1 | https://github.com/systemd/systemd/blob/main/NEWS (258 -> 262) |
+| [ ] | NetworkManager | 1.54.3-2 | 1.58.1-4 | https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/blob/main/NEWS |
+| [ ] | firewalld | 2.3.2-1 | 2.5.2-1 | https://github.com/firewalld/firewalld/releases |
+| [ ] | glibc | 2.42-10 | 2.44-3 | https://sourceware.org/glibc/wiki/Release |
+| [ ] | gcc | 15.2.1-7 | 16.2.1-3 | https://gcc.gnu.org/gcc-16/changes.html |
+| [ ] | mesa-dri-drivers | 25.3.6-2 | 26.3.2-2 | https://docs.mesa3d.org/relnotes.html (25.3 -> 26.3) |
+| [ ] | gdm | 49.2-2 | 51.2-1 | https://release.gnome.org/ (GNOME 50 and 51) |
+| [ ] | gnome-shell | 49.4-2 | 51.2-1 | https://release.gnome.org/ |
+| [ ] | firefox | 148.0.2-1 | 162.0.2-1 | https://www.mozilla.org/firefox/releases/ (148 -> 162) |
+| [ ] | google-chrome-stable | 146.0.7680.80-1 | 159.0.8154.112-1 | https://chromereleases.googleblog.com/ |
+| [ ] | slack | 4.47.69-0.1.el8 | 4.53.304-0.1.el8 | vendor repo (gpgcheck=0) |
+| [ ] | tailscale | 1.98.8-1 | 1.106.6-1 | https://tailscale.com/changelog |
+| [ ] | ashell (hand-installed, not rpm) | 0.8.0 | 0.12.1 | https://github.com/MalpenZibo/ashell/releases (0.9 palette refactor, 0.10 `[logging]` + unknown-field warnings, 0.12 region/units, Hyprland 0.57 support) |
+| [ ] | neovim plugins | per `lazy-lock.json` (local) | not updated yet | run `:Lazy update` deliberately, then read each plugin's releases; old lock copy is in the backup snapshot `home-f43-pre-upgrade` |
+| [ ] | kmonad, aws-cli, k3d, bluetui, stylua, taplo, lua-language-server, opencode, serena | unchanged | unchanged | hand-installed binaries, update on your own schedule |
