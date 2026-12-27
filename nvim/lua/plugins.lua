@@ -100,7 +100,8 @@ require("lazy").setup({
 			"nvim-treesitter/nvim-treesitter",
 			build = ":TSUpdate",
 			lazy = false,
-			branch = "master",
+			-- `master` is frozen and only works up to Neovim 0.11; `main` is the rewrite for >= 0.12
+			branch = vim.fn.has("nvim-0.12") == 1 and "main" or "master",
 		},
 		-- Shows sticky context at the top of the buffer; much awesome
 		"nvim-treesitter/nvim-treesitter-context",
