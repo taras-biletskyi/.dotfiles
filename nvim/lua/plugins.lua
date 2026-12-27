@@ -11,7 +11,8 @@ require("lazy").setup({
 		-- displaying thin vertical lines at each indentation level for code indented with spaces
 		-- 'Yggdroot/indentLine'
 		-- color the color codes 🤷
-		"norcalli/nvim-colorizer.lua",
+		-- maintained fork: norcalli's calls vim.tbl_flatten, which Nvim 0.13 removed
+		"catgoose/nvim-colorizer.lua",
 		{
 			"windwp/nvim-autopairs",
 			event = "InsertEnter",
