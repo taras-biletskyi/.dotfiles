@@ -1,0 +1,216 @@
+# Fedora 43 → 45 upgrade notes (for future LLM / human sessions)
+
+Written 2026-12-28 on branch `f45-upgrade`, **before** the upgrade, from research + inspection of the F43 machine.
+Purpose: if something is broken or behaves differently after the upgrade, start here. Each section says what changed,
+which dotfile it touches, how to verify, and what is still **UNVERIFIED** (could not be tested on F43).
+
+Rule of thumb: nothing in the Hyprland stack and almost nothing in the neovim setup could be run on F45 beforehand.
+Treat every "expected" below as a hypothesis until checked.
+
+## 0. Machine / context
+
+- Host `autism-machine`, user `taras`. ThinkPad E14 Gen 7 AMD (Ryzen, amdgpu, Intel AX210 BT). Hyprland + GDM, GNOME also installed.
+- `/` and `/home` are btrfs subvolumes (`root`, `home`) on LUKS. `/boot` is ext4 (~1.4 GB free).
+- Upgrade path: F43 → F45 directly (F43 EOL was 2026-12-02; F45 released 2026-11-03). `dnf system-upgrade download --releasever=45` + `dnf offline reboot`.
+- Fallback sessions: **GNOME** (select in GDM) if Hyprland won't start. Old F43 kernels stay in `/boot`.
+- Backup (made before the upgrade): external Seagate, LUKS + btrfs, label `backup`, holds read-only snapshots
+  `root-f43-pre-upgrade` and `home-f43-pre-upgrade` (btrfs send/receive). The same snapshots also exist on the internal
+  filesystem top-level (mount with `-o subvolid=5`). Rollback idea: snapshot the `root-f43-pre-upgrade` subvolume to a new
+  rw subvolume and boot with `rootflags=subvol=<name>` (also fix fstab/crypttab paths).
+- The Hyprland packages came from the **solopasha/hyprland COPR, which is abandoned** (rawhide only). That is why the Hyprland
+  stack has to be replaced rather than upgraded. The replacement is **lionheartp/Hyprland** COPR (the one the official wiki recommends for Fedora;
+  has F44/F45 chroots, no F43 chroot).
+
+## 1. Upgrade procedure (order matters)
+
+1. Commit/stash dotfiles. Refresh `fedora/installed_packages.txt`. Backup + snapshots done.
+2. `sudo dnf upgrade --refresh` on F43, reboot.
+3. Remove solopasha Hyprland packages + repo (otherwise `distro-sync` to F45 fails on libhyprutils/libdisplay-info deps; with `--allowerasing` it
+   silently removes hyprland, hyprlock, hypridle, hyprpicker, aquamarine, xdg-desktop-portal-hyprland, nwg-panel):
+   `hyprland hyprland-uwsm uwsm hyprlock hypridle hyprpicker aquamarine xdg-desktop-portal-hyprland swww nwg-panel hyprland-qtutils` and the `hypr*` libs
+   (`dnf list installed | grep -i solopasha`). Remove `/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:solopasha:hyprland.repo`.
+   Work from the GNOME session during this window.
+4. Re-run `sudo dnf --releasever=45 distro-sync --assumeno` until clean (a dry run on F43 showed 2270 upgrades, 130 installs, ~4 GiB download).
+5. `sudo dnf system-upgrade download --releasever=45` → `sudo dnf offline reboot` (keep on AC).
+6. After F45: `sudo dnf copr enable lionheartp/Hyprland`, install `hyprland hyprlock hypridle hyprpicker xdg-desktop-portal-hyprland awww hyprland-guiutils`
+   (check each exists in the COPR; Hyprland there was 0.57.2). Install ashell 0.12.x (section 3). Link configs (`move_script.sh` / `files_to_track.txt`).
+7. Run the verification checklist in section 10.
+
+Other F45 package facts: PostgreSQL stays 18.3; `mysql` becomes a 9.7 **client only** (no server installed here); Python → 3.15; golang → 1.27;
+RPM 6.1 enforces package signatures (Slack repo has `gpgcheck=0` – fix or expect a failure); `zoom` and `bottom` are `@commandline` installs (won't update);
+oo7 replaces gnome-keyring (automatic migration – check Chrome/gh/JetBrains/Slack logins).
+
+## 2. Hyprland 0.51 → 0.57 (the big one)
+
+Files: `fedora/hyprland.conf` (old, hyprlang), **`fedora/hyprland.lua` (new)**, `files_to_track.txt` (maps both into `~/.config/hypr/`).
+
+**Hyprland ≥ 0.57 does not read `hyprland.conf` at all.** Without `~/.config/hypr/hyprland.lua` it generates a default one and ignores the `.conf`.
+Hyprland 0.51 (F43) ignores `.lua`, so both files can sit side by side. Keep `hyprland.conf` until the Lua config is proven.
+No automatic converter exists. `hyprctl reload full-reset` switches between Lua and hyprlang at runtime.
+
+Breaking changes crossed (0.51→0.57):
+- 0.53: `windowrulev2` removed → `hl.window_rule({ match = {...}, effect = ... })`.
+- 0.54: `togglesplit` dispatcher removed → `hl.dsp.layout("togglesplit")`.
+- 0.55: `dwindle:pseudotile` and `decoration:shadow:ignore_window` removed.
+- 0.57: Lua config only. `tap-to-click` is now `tap_to_click`. Regexes are RE2 (**no lookahead** – the old `class:^jetbrains-(?!toolbox)` never worked and was redundant).
+- `start-hyprland` is the new launch wrapper; `hyprland-guiutils` replaces `hyprland-qtutils` (hard dependency).
+- **`hyprctl keyword …` is not in the 0.57 docs** (assume gone). Use `hyprctl eval '<lua>'`, `hyprctl dispatch 'hl.dsp...'`, `hyprctl switchxkblayout`.
+  `hyprctl dispatch dpms on` became `hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'`.
+
+Translation done in `hyprland.lua` (binds: `binde`→`{repeating=true}`, `bindl`→`{locked=true}`, `bindel`→both, `bindm`→`{mouse=true}`; `exec-once`→`hl.on("hyprland.start", …)`;
+workspace selectors `m~N`, `r±1`, `e±1`, `previous_per_monitor`, `empty` are unchanged and passed as strings to `hl.dsp.focus/window.move({workspace=…})`).
+
+**Verified before the upgrade (2026-12-28):** `hyprland.lua` was parsed by the real Hyprland 0.57.2 from the lionheartp COPR inside a throwaway
+Fedora 45 container: `config ok`, exit 0. Reproduce (needs rootless podman; no sudo):
+```
+podman run --rm -v ~/.dotfiles/fedora:/cfg:ro,Z registry.fedoraproject.org/fedora:45 bash -c '
+ dnf -y copr enable lionheartp/Hyprland && dnf -y install hyprland
+ mkdir -p /tmp/xdg && chmod 700 /tmp/xdg; export XDG_RUNTIME_DIR=/tmp/xdg
+ Hyprland --i-am-really-stupid --verify-config -c /cfg/hyprland.lua   # first run segfaults (container artifact); run it twice'
+```
+This checks syntax, option names/limits and dispatcher constructors only – **not runtime behaviour**. It caught two real problems that are already fixed:
+`extend_border_grab_area` max is 100 (the old conf had 300), and `window.resize` rejects `"5%"` strings (now pixel steps of 60 in `resizeStep`; the old conf resized by 5%).
+A deliberately broken copy (unknown option, missing dispatcher) was flagged correctly, so the check is not vacuous.
+
+**UNVERIFIED at runtime (check these first if a bind misbehaves):**
+- `SUPER+ALT+hjkl` resize now moves by 60 px instead of 5 % of the window; adjust `resizeStep`.
+- `hl.dsp.focus({ monitor = "-1" })` / `window.move({ monitor = "-1" })` as "previous monitor" (legacy `focusmonitor -1`, `movewindow mon:-1`). Fall back to `"left"/"right"` or monitor names.
+- `follow = true` on `window.move` was set explicitly to mimic `movetoworkspace` (which follows). Default is undocumented.
+- The `SUPER + C` "move to empty workspace" bind was already flagged BUG in the old config.
+- `hyprctl switchxkblayout all 0` is used instead of `hyprctl keyword input:kb_layout us` for "reset to US before locking". Works because layouts are `us,ru,ua` (index 0 = us).
+- Whether `hyprlock` / `hypridle` from the COPR still accept the existing `hyprlock.conf` / `hypridle.conf` (hyprlang, should be unchanged).
+- `awww-daemon && random_wallpaper.sh` in autostart (same pattern as the old swww line).
+
+Compat helpers (work on both 0.51 and 0.57, version-detected via `hyprctl version -j`): `fedora/hypr_compat.sh` (`dpms on|off`, `opacity A I`),
+used by `hypridle.conf` and `toggle_opacity.sh`. `switch_keyboard_layout.sh` is now just `hyprctl switchxkblayout all next`.
+
+Debug: `hyprctl configerrors`, `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`, `journalctl --user -b | grep -i hypr`,
+`~/.cache/hyprland/hyprlandCrashReport*.txt`, `hyprctl repl 'hl.get_active_window().class'`.
+
+## 3. Status bar, wallpaper, notifications, lock
+
+- **ashell** (`/usr/local/bin/ashell`, hand-installed, config `fedora/ashell/config.toml`): installed 0.8.0 **breaks on Hyprland 0.57 workspaces**; fixed in **0.12.x**
+  ("support Hyprland 0.57 workspace identity", 0.12.1). The 0.8.0 binary also links versioned libs (`libpulsecommon-17.0`, `libFLAC.so.14`, …) that may not exist on F45 → replace it with the 0.12.1 release asset (RPM/tar.xz from github.com/MalpenZibo/ashell).
+  Config compat 0.8→0.12 **unchecked**. Known breaking items: 0.10 added a `[logging]` section (top-level `log_level` may now belong there), PascalCase enums for `ToastPosition`/`TrayClickAction` (not used here), 0.9 refactored palette config
+  (our `[appearance.*]` blocks may warn). Since 0.10 unknown fields only log warnings. Run `ashell` from a terminal and read the output.
+  `lock_cmd` in the config already updated to `hyprctl switchxkblayout all 0 && …`.
+- **swww → awww**: same project, renamed (Codeberg `LGFae/awww`), same CLI/flags; binaries `awww`, `awww-daemon`. 0.12 BREAKING: cache moved to `$XDG_CACHE_HOME/awww/<version>` (set a wallpaper once).
+  `awww query` also has `--json`. `random_wallpaper.sh` picks `awww` if present else `swww`, and still parses `image: ` from `query`; **verify the parse** if the wallpaper repeats.
+  The systemd user units `random-wallpaper.service/.timer` (created per `fedora_wayland_stuff.sh`) call that script and should keep working.
+- **swaync** 0.10.1 → 0.12.6 (used for notifications via `swaync-client` in ashell). No swaync config is tracked in this repo (`~/.config/swaync` absent). 0.12 deprecated the JSON icon-size properties (moved to CSS) – only matters if a custom config appears.
+- `mako` config is tracked but ashell uses swaync; ignore unless swaync is dropped.
+- **hyprlock/hypridle**: configs are hyprlang; check versions from the COPR run and that the lock screen appears (power button bind, idle 300 s, lid close → `systemctl suspend`).
+
+## 4. Neovim 0.11.6 → 0.13.0  (config already adapted on this branch; finish steps are below)
+
+F45 ships neovim 0.13.0 (F43: 0.11.6). Files: `nvim/lua/plugins.lua`, `nvim/lua/plugins/tree.lua`, `nvim/lua/plugins/tree_textobjects.lua`, `nvim/lua/plugins/lsp_cmp.lua`, `nvim/lazy-lock.json`.
+
+**Why it would have broken:** `nvim-treesitter` was pinned to `branch = "master"` (lock: `42fc28b`, the archive commit). That branch is frozen and incompatible with Neovim >= 0.12
+(errors such as `attempt to call method 'range' (a nil value)` in `query_predicates.lua`, `module 'nvim-treesitter.configs' not found`, `attempt to call field 'install' (a nil value)`).
+`main` is a full rewrite: Neovim >= 0.12 and `tree-sitter-cli` >= 0.26.1 **from the package manager, not npm**. `nvim-treesitter-textobjects` was already on `main` (lazy picked the default branch) but
+`tree_textobjects.lua` still used the old `require("nvim-treesitter.configs")` table, which `main` ignores, so the textobject maps were already dead on 0.11.
+
+**What changed (4 commits, `git log --oneline -- nvim`), explained for the human:**
+1. `tree_textobjects.lua` rewritten for the `main` API: `require("nvim-treesitter-textobjects").setup({select=…, move=…})` + one `vim.keymap.set` per mapping. Same keys as before:
+   select `ak ik af if ac ic al il as`, move `]k ]f ]] ]l ]s ]z` / `]K ]F ][ ]L ]S ]Z` / `[k [f [[ [l [s [z` / `[K [F [] [L [S [Z`.
+   Only difference: `@scope` is now `@local.scope` (query group `locals`); `@fold` uses group `folds`. Works on 0.11.6 today too (tested headless: `vaf` selects the whole function linewise, maps exist).
+2. `tree.lua` now branches on `vim.fn.has("nvim-0.12")`. On 0.11 it is the old `nvim-treesitter.configs` setup (unchanged behaviour, size guard and markdown regex highlighting kept).
+   On >= 0.12 it calls `require("nvim-treesitter").install({ ~53 languages })` (async, skips installed ones) and a `FileType` autocmd does `vim.treesitter.start(buf)` + `indentexpr`,
+   with the same 2 MB size guard, and `vim.bo.syntax = "ON"` for markdown (replaces `additional_vim_regex_highlighting` for the obsidian plugin). `zsh → bash` parser registration kept.
+3. `plugins.lua`: `branch = vim.fn.has("nvim-0.12") == 1 and "main" or "master"` for nvim-treesitter.
+4. `lsp_cmp.lua`: `require("lspconfig.ui.windows")` wrapped in `pcall` (newer nvim-lspconfig removed it with `:LspInfo`; use `:checkhealth vim.lsp`).
+
+**Tested before the upgrade** (sandbox in `/tmp/opencode/nv13`, official neovim 0.13.0 tarball + `nvim-treesitter` `main` + textobjects `main`, isolated XDG dirs, using the real `tree.lua`/`tree_textobjects.lua`):
+all 53 requested parsers install (`jsonc` and `tmux` are not valid in `main`, removed from the list); Lua/zsh(bash)/markdown highlighting active; `indentexpr` set; markdown with fenced code blocks parses
+with injections without error (this is the case that crashed `master` on 0.12); `vaf` selects the function; `]f` and `as` mapped.
+**NOT tested:** the complete config (all other plugins: telescope, cmp, dap, obsidian, metals, jdtls, copilot, …) on 0.13. That test was attempted with a copy of the plugin dir but was blocked by a permission rule; do it by hand after the upgrade.
+
+**Finish steps after the F45 upgrade (nothing here can be done earlier):**
+1. `sudo dnf install tree-sitter-cli` (0.26.11) and **`sudo npm rm -g tree-sitter-cli`**: the npm 0.26.7 in `/usr/local/bin` shadows the RPM (works, but the plugin docs say not to use npm).
+   Needs a C compiler (`gcc`) as well.
+2. Start `nvim`; lazy will complain that treesitter's lock entry is on `master` → run `:Lazy sync nvim-treesitter` (this rewrites `lazy-lock.json`; commit it). Do **not** blanket `:Lazy update` first. `:Lazy restore` re-pins everything to the lockfile.
+3. Wait for the async parser installs (`:checkhealth nvim-treesitter`), reopen files. Add more languages to the `install({…})` list in `tree.lua` as needed (old `master` had ~300 parsers installed in `~/.local/share/nvim/lazy/nvim-treesitter/parser`; `~/.local/share/nvim/tree-sitter-*` dirs are leftovers of old parser builds).
+4. `:checkhealth` and `:messages`; try `vaf`, `]f`, and open a markdown file with code blocks, a `.zsh` file, Go/Java/Scala/Python files (LSPs: gopls, jdtls, metals, pyright, lua_ls, clangd, expert).
+5. If neovim 0.13 itself is the problem, keep a 0.11.x build as a fallback: tarball from github.com/neovim/neovim/releases/tag/v0.11.6 unpacked to `~/.local/opt/nvim-0.11`; with it the `master` code path in `tree.lua` is used automatically (but `lazy-lock.json` may then pin `main`, so `:Lazy restore` after switching).
+- Other 0.12/0.13 breaking changes checked against this config by grep (none hit): `vim.diagnostic.disable/is_disabled` and `sign_define` for diagnostic signs removed; `vim.diff` → `vim.text.diff`; `BufModifiedSet` removed; `vim.opt` can't chain infix operators;
+  `client.stop()` must be `client:stop()`; `stdpath("log")` moved; `:terminal` now uses libghostty (colors 16-255 follow xterm). The LSP setup already uses `vim.lsp.config()`/`vim.lsp.enable()`.
+- The user-level uncommitted edits in `nvim/lua/plugins.lua` (markdown-preview `build = "cd app && yarn install"`) and `gitsigns.lua` are the user's own and were deliberately not committed on this branch.
+
+## 5. CLI / TUI tools (F43 → F45) and their dotfiles
+
+| Tool (config in repo) | F43 | F45 | Risk / notes |
+|---|---|---|---|
+| neovim | 0.11.6 | 0.13.0 | **See §4** |
+| tmux (`.tmux.conf`) | 3.5a | 3.8 | Config uses only basic options + tpm + tmux-resurrect; nothing found in release notes that breaks it. Verify plugins load after upgrade (`prefix + I`). `pbcopy` in copy-pipe is a macOS leftover. |
+| lazygit (`lazygit/config.yml`) | 0.60.0 | 0.68.0 (also COPR `dejan/lazygit` 0.66.2 is enabled; the Fedora build is newer) | 0.64 renamed `git.pagers` → `git.diffRenderers`; **lazygit auto-migrates and rewrites `~/.config/lazygit/config.yml` in place** (symlink → this repo will show a diff; keep or commit it). 0.62: submit-commit-from-description key changed to ctrl-enter. |
+| k9s (`k9s/config.yml`/`config.yaml`) | 0.50.18 | 0.51.0 | No breaking notes found. Note repo has both `config.yml` (untracked) and `config.yaml`; `files_to_track.txt` maps `config.yml` → `~/.config/k9s/config.yaml`. |
+| alacritty (`alacritty.toml`) | 0.16.1 | 0.17.0 | Only terminfo fix; config format unchanged. Emoji workaround font in `~/.local/share/fonts` stays. |
+| wofi | 1.5.3 | 1.5.3 | unchanged. |
+| zsh / oh-my-zsh / p10k (`.zshrc`, `oh-my-zsh.sh`, `.p10k.zsh`) | 5.9 | 5.9.2 | `source <(fzf --zsh)` needs fzf ≥ 0.48 (F45: 0.76 ok). Completions dir `~/.config/zsh/completions`. |
+| fzf / ripgrep / jq | 0.67 / 14.1.1 / 1.8.1 | 0.76 / 15.2.0 / 1.8.2 | ripgrep 15 minor flag changes; telescope/fzf-lua use basic flags. |
+| uv | 0.10.6 | 0.13.14 | uv-managed pythons/tools (serena) are independent of system Python. If `uv tool` complains, `uv tool upgrade --all` / reinstall. |
+| helm | 3.19.0 | **4.3.3 (major)** | Not configured in the repo except an opencode permission rule and p10k kube context. Helm 4 renames/changes some flags (e.g. atomic/force semantics, plugin system) – read the Helm 4 release notes before scripting. |
+| podman | 5.8.1 | **6.2.1 (major)** | Docker (docker-ce) is the daily driver and keeps its repo; re-check `docker` service enabled. |
+| docker-ce, kubectl (1.35), terraform, tailscale, Chrome, claude-code, gh | – | repos have F45 content | gh 2.87→2.104; kubectl stays at the 1.35 client package. |
+| PostgreSQL client/server libs | 18.3 | 18.3 | unchanged. `mysql` becomes 9.7 client only. |
+| Java | 25 (openjdk) | 25 | unchanged. `palantir-java-format`, `jdtls`, `nvim-java` are user-installed. |
+| Go | 1.26.1 (already from rawhide fc45) | 1.27.5 | `~/go/bin` tools (lazydocker, etc.) are Go binaries: keep working; rebuild (`go install …@latest`) only if a library problem appears. |
+| Rust/cargo | 1.94 | 1.100 | `~/.cargo/bin` is empty of dynamically linked tools at check time. |
+| Node | 22.22 | 22.23 | Global npm packages (prefix `/usr/local/lib`): `@openai/codex`, `bash-language-server`, `dockerfile-language-server-nodejs`, `opencode-vibeguard`, `prettier`, `tree-sitter-cli`, `vim-language-server`, `vscode-langservers-extracted`, `yaml-language-server`, `yarn` – unaffected by node 22→22. |
+
+## 6. Hand-installed / user-installed binaries (not owned by RPMs)
+
+- `/usr/local/bin/ashell` – **replace** (§3).
+- `/usr/local/bin/kmonad` – static, fine. Service is the **user** unit `~/.config/systemd/user/kmonad.service` (config `kmonad/`); verify with `systemctl --user status kmonad`.
+- `/usr/local/bin/aws` (AWS CLI v2, bundles its own libs) – fine. `k3d`, `expert`, `shfmt` static – fine.
+- `~/.local/bin`: `bluetui` (libdbus/libsystemd, fine), `stylua`, `taplo`, `hyprls`, `lua-language-server`, `palantir-java-format`, `nrfutil`, `serena*` (uv tool, own Python), `python3.13` (uv).
+- **`pyright`, `pyright-langserver`, `nodeenv`** (`~/.local/bin`, shebang `/usr/bin/python3`, libs in `~/.local/lib/python3.14`) **will break** when system Python becomes 3.15. Fix: `uv tool install pyright` (and `nodeenv`) and delete `~/.local/lib/python3.14`.
+- `~/.opencode/bin/opencode` and `opencode2` – self-contained.
+- `ldd` scan of the above found no other soname-fragile links.
+
+## 7. System services & misc
+
+- User units: `kmonad.service`, `random-wallpaper.service` + `.timer`. System: `prochot_fix.service` (custom CPU-throttle fix using `rdmsr`; check `sudo rdmsr -f 29:24 -d 0x1a2` returns `3`), `docker`, `bluetooth`, `power-profiles-daemon`, `firewalld`.
+- `fedora_wayland_stuff.sh` is a setup log (not meant to be run as a script). Its `### swww ###` section is historical; units still call `random_wallpaper.sh`.
+- `fedora/installed_packages.txt` lists `swww` and `hyprland-qtutils` – outdated after the upgrade (→ `awww`, `hyprland-guiutils`). Refresh it afterwards.
+
+## 8. Known pre-existing audio problems (baseline – not caused by the upgrade, check if the upgrade changes them)
+
+PipeWire 1.4.10 → 1.6.12, WirePlumber 0.5.13 → 0.5.19, bluez 5.86 (check version) all change in F45.
+- **Internal mic (acp63 DMIC, `alsa_input.pci-0000_64_00.6.HiFi__Mic1__source`)**: every cold stream start gives ~1 s of full-scale pop + DC offset (first 0.25 s clips at about −10 dBFS). Speech level is only about −40…−50 dBFS, so do **not** lower `pdm_gain`. A second stream opened while another is running has no pop → source suspend/resume is the trigger.
+  Untested fix: WirePlumber rule `session.suspend-timeout-seconds = 0` for that node (drop in `~/.config/wireplumber/wireplumber.conf.d/`). The `api.alsa.acp.device could not be loaded` boot error is likely a red herring.
+- **AirPods Pro mic** (`bluez_card.F8_D3_F0_96_FD_6F`, profiles `a2dp-sink`, `headset-head-unit` (mSBC), `headset-head-unit-cvsd`): recording works ~3 s then the stream turns into digital silence. Log: `RFCOMM receive command but modem not available: AT+NREC=0`. Suspects: (a) idle A2DP sink suspend degrading the uplink,
+  (b) mSBC SCO race (workaround: `bluez5.codecs = [ sbc sbc_xq aac cvsd ]` to disable mSBC), (c) WirePlumber `bluetooth.autoswitch-to-headset-profile`. Test: `pactl set-card-profile <card> headset-head-unit`, `wpctl status` to find the `bluez_input` node, `pw-record --target <id> out.wav`, then back to `a2dp-sink`.
+  The user has no dictation tool yet; this was only investigated for future voice dictation.
+- Do these after the upgrade, on the new PipeWire.
+
+## 9. Things that were checked and found OK
+
+kmonad (static), aws, k3d, lazydocker (Go), podman/docker coexist, PostgreSQL 18 unchanged, Node 22 unchanged, Java 25 unchanged, `fzf --zsh`, tmux config, alacritty config, wofi, grim/slurp/swappy/wl-clipboard/clipman (same versions), brightnessctl, playerctl, hyprlock/hypridle configs (hyprlang; only the `hyprctl` calls inside them changed).
+
+## 10. Post-upgrade verification checklist
+
+```
+hyprctl version; hyprctl configerrors
+ls ~/.config/hypr/                 # hyprland.lua present?  (move_script.sh / files_to_track.txt)
+ashell 2>&1 | head                  # config warnings, workspaces render
+awww query; ~/.dotfiles/fedora/random_wallpaper.sh
+~/.dotfiles/fedora/hypr_compat.sh opacity 1.0 1.0   # then restore: opacity 0.96 0.69
+# binds to try: SUPER+{1..9,0,C,N,P,D,S}, SUPER+CTRL+{1..9,N,P,D}, SUPER+ALT+{H,J,K,L}, SUPER+TAB, SUPER+O, SUPER+SPACE, power button (lock), lid close, Fn media/brightness keys
+nvim --version; nvim +checkhealth +'TSInstallInfo'  # treesitter, §4
+python3 --version; pyright --version               # §6
+systemctl --user status kmonad random-wallpaper.timer
+systemctl status prochot_fix docker
+journalctl -p err -b | head -50
+pactl list short sources; wpctl status                # then re-run the mic tests in §8
+dnf repolist; dnf check; rpm -qa | grep -i '\.fc4[0-3]'   # leftover old-release packages
+```
+Remove obsolete things afterwards: `dnf remove --duplicates`, old COPRs (`solopasha`, possibly `dejan/lazygit`), `swww` leftovers, `~/.local/lib/python3.14`, the `/tmp/opencode` scratch audio files (they contain recorded voice).
+
+## 11. Progress log (branch `f45-upgrade`)
+
+Done (2026-12-28): backup (LUKS+btrfs external disk, both snapshots received); `hyprland.lua` + scripts + nvim changes committed (see `git log --oneline main..f45-upgrade`);
+Hyprland Lua config verified with `--verify-config` in an F45 container; nvim treesitter path verified on a 0.13.0 sandbox.
+Not started / still to do, in order: `dnf upgrade --refresh` on F43 + reboot → remove solopasha Hyprland packages/repo → dry-run `distro-sync` → `system-upgrade download` → offline upgrade → §1 step 6 onwards → §4 finish steps → §6 (pyright via uv, ashell 0.12.1) → §8 mic tests.
+Left unmerged on purpose: this branch has not been merged to `main`; after the upgrade is proven, merge it (the old `hyprland.conf` can then be dropped).
+Uncommitted user changes that were never touched: `.zshrc`, `nvim/lua/plugins/gitsigns.lua`, the markdown-preview hunk in `nvim/lua/plugins.lua`, `opencode/vibeguard.config.json`, untracked `k9s/config.yml`, `nvim/spell/`.
