@@ -128,7 +128,7 @@ with injections without error (this is the case that crashed `master` on 0.12); 
 **Finish steps after the F45 upgrade (nothing here can be done earlier):**
 1. `sudo dnf install tree-sitter-cli` (0.26.11) and **`sudo npm rm -g tree-sitter-cli`**: the npm 0.26.7 in `/usr/local/bin` shadows the RPM (works, but the plugin docs say not to use npm).
    Needs a C compiler (`gcc`) as well.
-2. Start `nvim`; lazy will complain that treesitter's lock entry is on `master` → run `:Lazy sync nvim-treesitter` (this rewrites `lazy-lock.json`; commit it). Do **not** blanket `:Lazy update` first. `:Lazy restore` re-pins everything to the lockfile.
+2. Start `nvim`; lazy will complain that treesitter's lock entry is on `master` → see §16 for the exact switch procedure (`lazy-lock.json` is **gitignored**, there is nothing to commit for it). Do **not** blanket `:Lazy update` first. `:Lazy restore` re-pins everything to the lockfile.
 3. Wait for the async parser installs (`:checkhealth nvim-treesitter`), reopen files. Add more languages to the `install({…})` list in `tree.lua` as needed (old `master` had ~300 parsers installed in `~/.local/share/nvim/lazy/nvim-treesitter/parser`; `~/.local/share/nvim/tree-sitter-*` dirs are leftovers of old parser builds).
 4. `:checkhealth` and `:messages`; try `vaf`, `]f`, and open a markdown file with code blocks, a `.zsh` file, Go/Java/Scala/Python files (LSPs: gopls, jdtls, metals, pyright, lua_ls, clangd, expert).
 5. If neovim 0.13 itself is the problem, a 0.11.6 build is already unpacked at `~/.local/opt/nvim-0.11` (run `~/.local/opt/nvim-0.11/bin/nvim`; official tarball, verified to start); with it the `master` code path in `tree.lua` is used automatically (but `lazy-lock.json` may then pin `main`, so `:Lazy restore` after switching).
@@ -253,3 +253,19 @@ Likely cause (unchecked): `/etc/systemd/logind.conf.d/` does not exist and no `H
 in `hyprland.lua` ever matters. `fedora_wayland_stuff.sh` has a header "turn off default power button behaviour" with only a link and no commands, i.e. the setting was never recorded (or lost with the fresh F45 state).
 Fix to try: `sudo mkdir -p /etc/systemd/logind.conf.d && printf '[Login]\nHandlePowerKey=ignore\n' | sudo tee /etc/systemd/logind.conf.d/power-key.conf`, then reboot (do not restart systemd-logind in a live session). The user said they will handle this themselves.
 Also in GNOME, gsd-power may still grab the key; that only matters in the GNOME session.
+
+## 16. First `:checkhealth` on nvim 0.13.0 (2026-12-28)
+
+Result: config loads, no startup crash. Findings and what was done:
+- **nvim-treesitter is still the old `master` checkout** (`42fc28b`, ABI-14 parsers under `~/.local/share/nvim/lazy/nvim-treesitter/parser`). The version-switching spec picks `main`, but lazy never re-checks-out an existing clone, and `lazy-lock.json` pinned the old commit.
+  The `nvim-treesitter` and `nvim-colorizer.lua` entries were deleted from the (local, gitignored) lockfile so lazy cannot restore the old commits.
+  **To finish the switch** (user step): `rm -rf ~/.local/share/nvim/lazy/nvim-treesitter ~/.local/share/nvim/lazy/nvim-colorizer.lua`, open `nvim`, run `:Lazy install` (clones `main` and the colorizer fork), restart nvim, wait for the async parser installs (~1-2 min; `:checkhealth nvim-treesitter` should now show a different layout, parsers in `~/.local/share/nvim/site/parser`).
+  `tree-sitter` CLI found was the npm 0.26.7 (health OK, it worked in the sandbox); optionally `sudo dnf install tree-sitter-cli && sudo npm rm -g tree-sitter-cli`.
+  Only ~53 languages are auto-installed now (list in `tree.lua`); the old setup had ~300. Add languages to that list when a file type lacks highlighting (`:TSInstall <lang>` also works).
+- **Deprecation warnings (plugin-side, not our code):** `vim.tbl_flatten` in `norcalli/nvim-colorizer.lua` (removed in 0.13 → replaced with the maintained fork `catgoose/nvim-colorizer.lua`, same `require("colorizer").setup()` API);
+  `vim.F.if_nil` in plenary/LuaSnip and `vim.validate{}` in cmp-buffer (removed only in 0.15/1.0) – fixed by `:Lazy update` of those plugins when upstream releases; harmless now.
+- **Pre-existing, not caused by the upgrade** (checked against the pre-upgrade backup): language servers `gopls`, `cmake-language-server`, `docker-compose-langserver`, `nixd`, `terraform-ls`, `typescript-language-server` are not installed (the config enables them anyway → warnings; install the ones you need);
+  `python3_host_prog = /usr/local/bin/python3` did not exist (now only set if the file exists); `$TERM` in tmux differs from `default-terminal` because `.zshrc:186` does `export TERM="xterm-256color"` (remove that line if colors look off in tmux; it is an uncommitted `.zshrc` file so not touched);
+  `fd`, `jsregexp`, node/perl/ruby providers, `dressing.nvim`, `mini.icons` are optional (`sudo dnf install fd-find` is the only useful one for telescope).
+- `copilot: Copilot LSP client not available` is expected if checked before Copilot loaded (it attaches on insert); recheck inside a buffer in insert mode if it still fails.
+- Lesson recorded: `git commit -- <path>` commits the *whole file* ignoring the staged hunk; a commit accidentally included the user's unrelated markdown-preview edit and was redone (`git reset --soft` + `git add -p`). Use `git add -p` then plain `git commit`.
