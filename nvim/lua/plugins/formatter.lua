@@ -2,7 +2,7 @@ require("conform").setup({
 	formatters = {
 		clang = {
 			command = "clang-format",
-			args = { "--style={BasedOnStyle: llvm, IndentWidth: 4}", "-assume-filename", "$FILENAME" },
+			args = { "--style={BasedOnStyle: llvm, IndentWidth: 4, ColumnLimit: 100}", "-assume-filename", "$FILENAME" },
 			stdin = true,
 		},
 		py = {
