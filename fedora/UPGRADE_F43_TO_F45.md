@@ -224,3 +224,14 @@ Uncommitted user changes that were never touched: `.zshrc`, `nvim/lua/plugins/gi
   The same dry run also drops the old `kernel 6.17.1` (just an old installonly kernel; 6.19.7 and 7.3.6 stay) and `low-memory-monitor` (gone in F45, harmless), and **downgrades `postgresql*` 18.6 → 18.3** (F45 repo lags F43 updates; same major version, data dir compatible) and `tmux` 3.8-3 → 3.8-2.
   Use: `sudo dnf system-upgrade download --releasever=45 --allowerasing`. Dry run output: 117 install, 2253 upgrade, 7 remove, 5 downgrade, 3 GiB download.
 - A F43 kernel 7.3.6 was installed by the pre-upgrade `dnf upgrade`; the machine was booted on it for the removal step.
+
+## 13. Upgrade result (2026-12-28 ~01:09)
+
+- Offline upgrade **succeeded**: `Fedora release 45`, kernel `7.3.11-300.fc45`, booted into GNOME, no failed system or user units, kmonad running.
+- Leftovers still on fc43/fc44 (harmless, clean later with `sudo dnf remove --duplicates` / old kernels): `kernel*` 6.19.7 and 7.3.6 (fc43), `erlang-doc`, `libgdata`, `linux-atm-libs` (fc43), `jemalloc jsoncpp libvisual simdutf zimg` (fc44).
+- Boot errors that are **pre-existing / not caused by the upgrade** (present in F43 boots too): `thinkpad_acpi: ACPI Error ... ECRD ... fan status and control unavailable` (EC access misbehaving, fan/thermal sensors via thinkpad_acpi disabled; `k10temp`/`acpitz` sensors work),
+  `ucsi_acpi PPM init failed`, `TDX not supported`, `59-vial.rules: Failed to resolve group '1000'` (rule references a numeric group; fix by using a real group name), `firewalld NAME_CONFLICT docker-forwarding`.
+- `prochot_fix.service` **does not exist on this machine and never did** (not in the pre-upgrade backup either). It is an Intel MSR (0x1a2) hack from `fedora_wayland_stuff.sh` that belongs to another machine; this is an AMD laptop. Ignore that section.
+- `random-wallpaper.service` fails with 127 until `awww` is installed (expected).
+- `brightnessctl grim slurp playerctl wofi` were reinstalled (F45 builds). `ashell` is still 0.8.0 in `/usr/local/bin` and must be replaced.
+- lionheartp/Hyprland COPR has F45 x86_64 builds of: hyprland hyprlock hypridle hyprpicker xdg-desktop-portal-hyprland awww hyprland-guiutils hyprlauncher hyprpolkitagent hyprshutdown uwsm (and more).
