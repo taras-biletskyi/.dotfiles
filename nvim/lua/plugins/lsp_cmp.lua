@@ -312,6 +312,20 @@ vim.lsp.config("jdtls", {
 	},
 })
 
+vim.lsp.config("clangd", {
+	cmd = {
+		"clangd",
+		"--background-index",
+		"--clang-tidy",
+		"--completion-style=detailed",
+		"--header-insertion=iwyu",
+		"--cross-file-rename",
+		-- ESP-IDF builds with a cross-compiler (xtensa-esp-elf-gcc). clangd must run it
+		-- to discover its built-in headers (stddef.h, ...). Keep the allow-list narrow.
+		"--query-driver=" .. vim.env.HOME .. "/.espressif/tools/xtensa-esp-elf/**",
+	},
+})
+
 vim.lsp.config("*", {
 	capabilities = capabilities,
 	flags = {
