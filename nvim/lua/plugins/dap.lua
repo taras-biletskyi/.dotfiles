@@ -49,7 +49,9 @@ local dap = require("dap")
 -- Via lldb-vscode (it just works better)
 dap.adapters.lldb = {
 	type = "executable",
-	command = "/usr/local/Cellar/llvm/15.0.6/bin/lldb-vscode", -- adjust as needed, must be absolute path
+	-- must be absolute path; Linux: `sudo dnf install lldb` provides lldb-dap, the macOS path is the fallback
+	command = vim.fn.exepath("lldb-dap") ~= "" and vim.fn.exepath("lldb-dap")
+		or "/usr/local/Cellar/llvm/15.0.6/bin/lldb-vscode",
 	name = "lldb",
 }
 dap.configurations.cpp = {

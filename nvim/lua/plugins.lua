@@ -11,7 +11,8 @@ require("lazy").setup({
 		-- displaying thin vertical lines at each indentation level for code indented with spaces
 		-- 'Yggdroot/indentLine'
 		-- color the color codes 🤷
-		"norcalli/nvim-colorizer.lua",
+		-- maintained fork: norcalli's calls vim.tbl_flatten, which Nvim 0.13 removed
+		"catgoose/nvim-colorizer.lua",
 		{
 			"windwp/nvim-autopairs",
 			event = "InsertEnter",
@@ -100,7 +101,8 @@ require("lazy").setup({
 			"nvim-treesitter/nvim-treesitter",
 			build = ":TSUpdate",
 			lazy = false,
-			branch = "master",
+			-- `master` is frozen and only works up to Neovim 0.11; `main` is the rewrite for >= 0.12
+			branch = vim.fn.has("nvim-0.12") == 1 and "main" or "master",
 		},
 		-- Shows sticky context at the top of the buffer; much awesome
 		"nvim-treesitter/nvim-treesitter-context",

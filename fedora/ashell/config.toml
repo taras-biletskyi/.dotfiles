@@ -1,5 +1,8 @@
-log_level = "warn"
 position = "Top"
+# Top layer so clicks on the bar win over Hyprland's extend_border_grab_area (Bottom is the default)
+layer = "Top"
+# ashell >= 0.9 derives units from the locale (en_US = Fahrenheit/mph); en-GB keeps English text with metric units
+region = "en-GB"
 
 [modules]
 left = ["appLauncher", "Workspaces"]
@@ -31,6 +34,7 @@ alert_threshold = 80
 warn_threshold = 69
 alert_threshold = 80
 sensor = "amdgpu edge"
+units = "Celsius"
 # ============================================================================ #
 [keyboard_layout.labels]
 "English (US)" = "en"
@@ -41,6 +45,7 @@ sensor = "amdgpu edge"
 group_by_monitor = true
 visibility_mode = "MonitorSpecificExclusive"
 enable_workspace_filling = false
+indicator_format = "NameAndIcons"
 # ============================================================================ #
 [window_title]
 mode = "Class"
@@ -52,13 +57,25 @@ audio_sources_more_cmd = "pavucontrol -t 4"
 wifi_more_cmd = "nm-connection-editor"
 vpn_more_cmd = "nm-connection-editor"
 bluetooth_more_cmd = "blueman-manager"
-lock_cmd = "playerctl --all-players pause; hyprctl keyword input:kb_layout us && pidof hyprlock || hyprlock"
+lock_cmd = "playerctl --all-players pause; hyprctl switchxkblayout all 0 && pidof hyprlock || hyprlock"
 shutdown_cmd = "shutdown now"
 suspend_cmd = "systemctl suspend"
 hibernate_cmd = "systemctl hibernate"
 reboot_cmd = "systemctl reboot"
 logout_cmd = "loginctl kill-user $(whoami)"
 remove_airplane_btn = true
+keyboard_backlight_slider = true
+indicators = [
+  "IdleInhibitor",
+  "PowerProfile",
+  "Audio",
+  "Microphone",
+  "Bluetooth",
+  "Network",
+  "Vpn",
+  "Battery",
+  "PeripheralBattery",
+]
 battery_format = "IconAndPercentage"
 audio_indicator_format = "IconAndPercentage"
 microphone_indicator_format = "IconAndPercentage"
@@ -85,9 +102,14 @@ command = "swaync-client -t -sw"
 listen_cmd = "swaync-client -swb"
 icons.'dnd.*' = ""
 alert = ".*notification"
+[osd]
+enabled = true
+timeout = 1500
+show_volume_percentage = true
+show_brightness_percentage = true
+
 # ============================================================================ #
 [appearance]
-style = "Islands"
 font_name = "DejaVuSansM Nerd Font"
 scale_factor = 1.3
 workspace_colors = ["#b16286", "#d65d0e"]
@@ -103,6 +125,4 @@ strong = "#1d2021"
 [appearance.primary_color]
 base = "#ebdbb2"
 text = "#ebdbb2"
-[appearance.secondary_color]
-base = "#32302f"
-strong = "#1d2021"
+

@@ -22,6 +22,7 @@ audit
 authselect
 avahi
 awscli2
+awww
 b43-fwcutter
 b43-openfwwf
 baobab
@@ -174,6 +175,7 @@ google-droid-sans-fonts
 google-noto-sans-gothic-fonts
 google-noto-sans-nko-fonts
 google-noto-sans-syriac-vf-fonts
+gopls
 grub2-efi-ia32
 grub2-efi-ia32-cdboot
 grub2-efi-x64
@@ -209,7 +211,7 @@ hunspell
 hyperv-daemons
 hypridle
 hyprland
-hyprland-qtutils
+hyprland-guiutils
 hyprlock
 hyprpanel
 hyprpaper
@@ -275,6 +277,7 @@ libxcrypt-compat
 libyuv
 linux-firmware
 livesys-scripts
+lldb
 llvm-filesystem
 localsearch
 logrotate
@@ -431,7 +434,6 @@ s-tui
 sudo
 sushi
 swappy
-swww
 symlinks
 system-config-printer-udev
 systemd
@@ -444,6 +446,7 @@ tar
 tcpdump
 teamd
 telnet
+terraform-ls
 thermald
 time
 tinysparql

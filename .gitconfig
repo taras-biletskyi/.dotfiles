@@ -42,7 +42,7 @@
 
 [includeif "gitdir:~/personal/"]
     path = ~/personal/.gitconfig
-[includeif "gitdir:~/.dotfiles"]
+[includeif "gitdir:~/.dotfiles/"]
     path = ~/personal/.gitconfig
 [includeif "gitdir:~/work/"]
     path = ~/work/.gitconfig

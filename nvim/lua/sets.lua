@@ -129,7 +129,9 @@ vim.opt.wildignore:append({ "**/.git/*" })
 vim.opt.wildignore:append({ "**/debug/*" })
 if io.popen("uname -m", "r"):read("*l") == "arm64" then
 	vim.g.python3_host_prog = "/opt/homebrew/bin/python3"
-else
+elseif vim.fn.executable("pynvim-python") == 1 then
+	vim.g.python3_host_prog = vim.fn.exepath("pynvim-python")
+elseif vim.fn.executable("/usr/local/bin/python3") == 1 then
 	vim.g.python3_host_prog = "/usr/local/bin/python3"
 end
 vim.o.mmp = 200000

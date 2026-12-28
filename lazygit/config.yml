@@ -6,19 +6,19 @@ gui:
     # lightTheme: false # For terminals with a light background
     selectedLineBgColor:
       - reverse
+    branchColorPatterns:
+      ^bugfix(/|$): "#fe8019"
+      ^hotfix(/|$): "#cc241d"
+      ^feature(/|$): "#98971a"
   skipDiscardChangeWarning: false
   enlargedSideViewLocation: 'top'
   showFileIcons: false
-  branchColors:
-    bugfix: "#fe8019"
-    hotfix: "#cc241d"
-    feature: "#98971a"
 git:
   branchLogCmd: "git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --"
   parseEmoji: true
-  pagers:
+  diffRenderers:
     - colorArg: always
-      pager: delta --dark --syntax-theme gruvbox-dark --paging=never
+      command: delta --dark --syntax-theme gruvbox-dark --paging=never
   overrideGpg: true
   allBranchesLogCmds:
     - git log -p --color-words --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium

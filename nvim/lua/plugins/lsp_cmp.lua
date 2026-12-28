@@ -172,8 +172,11 @@ local opts = { noremap = true }
 local map = vim.keymap.set
 map("n", "<leader>ee", vim.diagnostic.open_float, opts)
 vim.keymap.set("n", "<leader>ev", toggle_virtual_text, { desc = "Toggle virtual text" })
-map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
-map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
+local function float_on_jump(_, bufnr)
+	vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
+map("n", "[d", function() vim.diagnostic.jump({ count = -1, on_jump = float_on_jump }) end, opts)
+map("n", "]d", function() vim.diagnostic.jump({ count = 1, on_jump = float_on_jump }) end, opts)
 map("n", "<leader>eb", vim.diagnostic.setloclist, opts)
 map("n", "<leader>ew", vim.diagnostic.setqflist, opts)
 
@@ -221,9 +224,13 @@ vim.cmd([[
 
 -- activate :LspInfo float border
 local _border = "rounded"
-require("lspconfig.ui.windows").default_options = {
-	border = _border,
-}
+-- newer nvim-lspconfig dropped :LspInfo (and this module) in favour of `:checkhealth vim.lsp`
+local lsp_windows_ok, lsp_windows = pcall(require, "lspconfig.ui.windows")
+if lsp_windows_ok then
+	lsp_windows.default_options = {
+		border = _border,
+	}
+end
 vim.cmd([[highlight! LspInfoBorder guifg=#ebdbb2 guibg=#1d2021]])
 
 vim.cmd([[

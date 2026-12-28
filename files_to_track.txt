@@ -10,7 +10,7 @@
 /home/taras/.dotfiles/k9s/config.yml|/home/taras/.config/k9s/config.yaml
 /home/taras/.dotfiles/k9s/skin.yml|/home/taras/.config/k9s/skins/skin.yml
 /home/taras/.dotfiles/.gitconfig|/home/taras/.gitconfig
-/home/taras/.dotfiles/fedora/hyprland.conf|/home/taras/.config/hypr/hyprland.conf
+/home/taras/.dotfiles/fedora/hyprland.lua|/home/taras/.config/hypr/hyprland.lua
 /home/taras/.dotfiles/fedora/wofi/config|/home/taras/.config/wofi/config
 /home/taras/.dotfiles/fedora/wofi/style.css|/home/taras/.config/wofi/style.css
 /home/taras/.dotfiles/fedora/mako/config|/home/taras/.config/mako/config
@@ -21,6 +21,8 @@
 /home/taras/.dotfiles/.ideavimrc|/home/taras/.ideavimrc
 /home/taras/.dotfiles/fonts.conf|/home/taras/.config/fontconfig/fonts.conf
 /home/taras/.dotfiles/fedora/ashell/config.toml|/home/taras/.config/ashell/config.toml
+/home/taras/.dotfiles/fedora/voxtype/config.toml|/home/taras/.config/voxtype/config.toml
+/home/taras/.dotfiles/fedora/wireplumber/51-dmic.conf|/home/taras/.config/wireplumber/wireplumber.conf.d/51-dmic.conf
 /home/taras/.dotfiles/opencode/opencode.jsonc|/home/taras/.config/opencode/opencode.jsonc
 /home/taras/.dotfiles/opencode/vibeguard.config.json|/home/taras/.config/opencode/vibeguard.config.json
 /home/taras/.dotfiles/opencode/postgres-dev-dbhub.toml|/home/taras/.config/opencode/postgres-dev-dbhub.toml
