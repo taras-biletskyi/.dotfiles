@@ -172,8 +172,11 @@ local opts = { noremap = true }
 local map = vim.keymap.set
 map("n", "<leader>ee", vim.diagnostic.open_float, opts)
 vim.keymap.set("n", "<leader>ev", toggle_virtual_text, { desc = "Toggle virtual text" })
-map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
-map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
+local function float_on_jump(_, bufnr)
+	vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
+map("n", "[d", function() vim.diagnostic.jump({ count = -1, on_jump = float_on_jump }) end, opts)
+map("n", "]d", function() vim.diagnostic.jump({ count = 1, on_jump = float_on_jump }) end, opts)
 map("n", "<leader>eb", vim.diagnostic.setloclist, opts)
 map("n", "<leader>ew", vim.diagnostic.setqflist, opts)
 
