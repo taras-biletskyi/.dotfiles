@@ -1,0 +1,44 @@
+state_file = "auto"
+
+[hotkey]
+# Push-to-talk is bound in fedora/hyprland.lua (voxtype record start/stop)
+enabled = false
+
+[audio]
+device = "default"
+max_duration_secs = 120
+# keep recording briefly after release so the last word is not cut off
+stop_tail_ms = 300
+
+[audio.feedback]
+enabled = true
+theme = "default"
+volume = 0.5
+
+[whisper]
+model = "medium.en"
+language = "en"
+translate = false
+on_demand_loading = true
+initial_prompt = "Zignee, Zigbee, Matter, MQTT, RabbitMQ, Kafka, Flink, Parquet, S3, StarRocks, Airflow, Kubernetes, ArgoCD, Terraform, Helm, Hyprland, OpenCode, Neovim."
+
+[vad]
+enabled = true
+backend = "energy"
+threshold = 0.5
+min_speech_duration_ms = 100
+
+[output]
+mode = "type"
+fallback_to_clipboard = true
+# voxtype waits for SUPER to be released before typing (wait_for_modifier_release is on by default).
+# Do not add a pre_output_command that switches Hyprland submaps: it made the first typed character vanish.
+
+[output.notification]
+on_recording_start = false
+on_recording_stop = false
+on_transcription = true
+on_no_speech = true
+
+[text]
+spoken_punctuation = false

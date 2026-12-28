@@ -237,6 +237,10 @@ hl.bind(mainMod .. " + CTRL + D",   hl.dsp.window.move({ monitor = "-1" }))
 hl.bind(mainMod .. " + S",          hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + CTRL + S",   hl.dsp.window.move({ workspace = "special:magic" }))
 
+-- Dictation (voxtype): press once to start recording, press again to transcribe and type
+-- (release binds did not fire reliably, so this is a toggle rather than hold-to-talk)
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("voxtype record toggle"))
+
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
