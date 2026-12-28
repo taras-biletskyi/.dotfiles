@@ -1,4 +1,6 @@
 position = "Top"
+# Top layer so clicks on the bar win over Hyprland's extend_border_grab_area (Bottom is the default)
+layer = "Top"
 # ashell >= 0.9 derives units from the locale (en_US = Fahrenheit/mph); en-GB keeps English text with metric units
 region = "en-GB"
 
@@ -43,6 +45,7 @@ units = "Celsius"
 group_by_monitor = true
 visibility_mode = "MonitorSpecificExclusive"
 enable_workspace_filling = false
+indicator_format = "NameAndIcons"
 # ============================================================================ #
 [window_title]
 mode = "Class"
@@ -61,6 +64,18 @@ hibernate_cmd = "systemctl hibernate"
 reboot_cmd = "systemctl reboot"
 logout_cmd = "loginctl kill-user $(whoami)"
 remove_airplane_btn = true
+keyboard_backlight_slider = true
+indicators = [
+  "IdleInhibitor",
+  "PowerProfile",
+  "Audio",
+  "Microphone",
+  "Bluetooth",
+  "Network",
+  "Vpn",
+  "Battery",
+  "PeripheralBattery",
+]
 battery_format = "IconAndPercentage"
 audio_indicator_format = "IconAndPercentage"
 microphone_indicator_format = "IconAndPercentage"
