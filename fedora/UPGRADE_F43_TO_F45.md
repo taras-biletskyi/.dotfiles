@@ -333,8 +333,8 @@ Review idea: go top to bottom, read the linked notes only for the version range 
 | [ ] | java-25-openjdk-headless | 25.0.2.0.10-3 | 25.0.5.1.2-1.1 | https://openjdk.org/projects/jdk/25/ (patch updates) |
 | [ ] | terraform | 1.15.8-1 | 1.17.3-1 | https://github.com/hashicorp/terraform/blob/main/CHANGELOG.md (1.15 -> 1.17) |
 | [ ] | kubernetes1.35-client | 1.35.2-1 | 1.35.12-1 | https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.35.md |
-| [ ] | helm | 3.19.0-1 | 4.3.3-2 | https://github.com/helm/helm/releases (3 -> 4 major: https://helm.sh/docs/overview/) |
-| [ ] | podman | 5.8.1-1 | 6.2.1-1 | https://github.com/containers/podman/releases (5 -> 6 major) |
+| [x] no action | helm | 3.19.0-1 | 4.3.3-2 | https://github.com/helm/helm/releases (3 -> 4 major: https://helm.sh/docs/overview/) |
+| [x] no action | podman | 5.8.1-1 | 6.2.1-1 | https://github.com/containers/podman/releases (5 -> 6 major) |
 | [ ] | docker-ce | 29.3.1-1 | 29.10.2-1 | https://docs.docker.com/engine/release-notes/29/ |
 | [ ] | postgresql | 18.3-1 | 18.3-12 | https://www.postgresql.org/docs/release/ (client libs only; F45 repo lags F43 updates: 18.6 -> 18.3) |
 | [ ] | mysql | 8.4.8-1 | 9.7.4.1-1 | https://dev.mysql.com/doc/relnotes/mysql/9.7/en/ (8.4 server+client -> 9.7 client only) |
@@ -466,3 +466,17 @@ Sources: nvim `runtime/doc/news.txt`, `news-0.12.txt`, `deprecated.txt` (tag v0.
 
 ### Not researched yet (add if wanted)
 git (2.53 -> 2.98), zsh, fzf (0.67 -> 0.76), ripgrep 15, delta, kmonad, swaync 0.10 -> 0.12 (icon sizes moved to CSS; there is no `~/.config/swaync`, so it runs on defaults; check the notification look), wofi, hyprlock/hypridle 0.9.x/0.1.8, awww 0.12 (cache dir and `query` format changed), podman 5 -> 6 and helm 3 -> 4 (major bumps, check scripts and aliases that call them; docker-ce is only 29.3 -> 29.10).
+
+## 23. Day 2 wrap-up (2026-12-28): ashell, audio, dictation, cleanup
+
+- **Status**: branch `f45-upgrade` finished; not pushed. `fedora/hyprland.conf` (old hyprlang config) deleted together with its `files_to_track.txt` entry and `~/.config/hypr/hyprland.conf` symlink; only `hyprland.lua` is used.
+- **ashell** (`fedora/ashell/config.toml`): `layer = "Top"` fixes the bar's resize cursor/click problem (caused by Hyprland `extend_border_grab_area = 100`); keyboard backlight slider (hardware has only 3 levels); `PeripheralBattery` indicator; workspaces `indicator_format = "NameAndIcons"`. AirPods battery does not show (BlueZ 5.88 `Battery1` missing even with `Experimental`, which is reverted/commented out).
+- **Internal mic pop**: `fedora/wireplumber/51-dmic.conf` (`session.suspend-timeout-seconds = 0` for the digital mic source). A faint cold-start pop and DC offset remain. AirPods mic works fine on the new stack (a2dp -> headset profile switch).
+- **Dictation**: Voxtype 1.4.5 (RPM from GitHub, checksum + GPG verified), user service `voxtype.service`, config `fedora/voxtype/config.toml`.
+  - Model Whisper `medium.en`, `on_demand_loading = true`, `initial_prompt` with the vocabulary (Zigbee, Matter, MQTT, Kafka, Flink, StarRocks, ...). large-v3 gave no gain, turbo/parakeet/cohere were worse on rare words.
+  - Bind `SUPER+W` = `voxtype record toggle` in `hyprland.lua`. Hold-to-talk (release binds) did not fire reliably.
+  - `pause_media = true`. With AirPods the start beep comes about 1 s late (profile switch): wait for the beep.
+  - Gotcha: a `pre_output_command` that switched Hyprland to an empty submap made the first typed character vanish. Do not do that. Hyprland Lua dispatch from the shell: `hyprctl dispatch 'hl.dsp.submap("reset")'`.
+  - Known miss: "StarRocks" sometimes becomes "StarRock" (could add `[text] replacements`).
+- **Cleanup**: stale `complete -C /usr/local/bin/terraform` removed from `.zshrc` (the `/usr/bin` one remains). Terraform experiment files moved out of the repo to `/tmp/opencode/terraform-experiments` (tfplan may hold secrets).
+- **helm 4 / podman 6**: not configured in the repo, no action needed.

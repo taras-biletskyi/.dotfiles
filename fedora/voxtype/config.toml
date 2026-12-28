@@ -9,6 +9,8 @@ device = "default"
 max_duration_secs = 120
 # keep recording briefly after release so the last word is not cut off
 stop_tail_ms = 300
+# pause music/video players while dictating, resume afterwards
+pause_media = true
 
 [audio.feedback]
 enabled = true
