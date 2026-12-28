@@ -147,6 +147,10 @@
     // Hard denies. Must stay LAST (later rules win). The leading * also catches
     // compound commands like "cd x; git push", "a && git push", "git -C dir push".
     // Git: never publish or rewrite history/refs
+    { "action": "shell", "resource": "*git merge*", "effect": "deny" },
+    { "action": "shell", "resource": "*git rebase*", "effect": "deny" },
+    { "action": "shell", "resource": "*git pull*", "effect": "deny" },
+    { "action": "shell", "resource": "*git cherry-pick*", "effect": "deny" },
     { "action": "shell", "resource": "*git push*", "effect": "deny" },
     { "action": "shell", "resource": "*git -C * push*", "effect": "deny" },
     { "action": "shell", "resource": "*git*update-ref*", "effect": "deny" },
