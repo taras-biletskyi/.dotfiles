@@ -5,8 +5,14 @@ WALLPAPER_DIR="$HOME/.dotfiles/fedora/wallpaper"
 # swww was renamed to awww (same CLI); support both
 if command -v awww >/dev/null; then WP=awww; else WP=swww; fi
 
+# The timer can fire at boot before the Wayland session / daemon is up; skip quietly, the next tick retries
+if ! QUERY=$($WP query 2>/dev/null); then
+	echo "$WP daemon not running yet, skipping"
+	exit 0
+fi
+
 # Extract current wallpaper, assumes it is the same for all monitors
-CURRENT_WALLPAPER=$($WP query | awk -F 'image: ' '{print $2}' | head -n 1)
+CURRENT_WALLPAPER=$(awk -F 'image: ' '{print $2}' <<<"$QUERY" | head -n 1)
 
 # Loop until a different wallpaper is chosen
 while true; do

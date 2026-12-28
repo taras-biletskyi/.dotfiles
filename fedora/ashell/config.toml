@@ -1,4 +1,3 @@
-log_level = "warn"
 position = "Top"
 # ashell >= 0.9 derives units from the locale (en_US = Fahrenheit/mph); en-GB keeps English text with metric units
 region = "en-GB"
@@ -90,7 +89,6 @@ icons.'dnd.*' = ""
 alert = ".*notification"
 # ============================================================================ #
 [appearance]
-style = "Islands"
 font_name = "DejaVuSansM Nerd Font"
 scale_factor = 1.3
 workspace_colors = ["#b16286", "#d65d0e"]
@@ -106,6 +104,4 @@ strong = "#1d2021"
 [appearance.primary_color]
 base = "#ebdbb2"
 text = "#ebdbb2"
-[appearance.secondary_color]
-base = "#32302f"
-strong = "#1d2021"
+
