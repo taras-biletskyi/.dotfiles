@@ -87,6 +87,12 @@ command = "swaync-client -t -sw"
 listen_cmd = "swaync-client -swb"
 icons.'dnd.*' = ""
 alert = ".*notification"
+[osd]
+enabled = true
+timeout = 1500
+show_volume_percentage = true
+show_brightness_percentage = true
+
 # ============================================================================ #
 [appearance]
 font_name = "DejaVuSansM Nerd Font"
