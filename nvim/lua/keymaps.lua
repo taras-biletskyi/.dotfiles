@@ -44,6 +44,11 @@ map("n", "n", "nzzzv", { noremap = true })
 map("n", "N", "Nzzzv", { noremap = true })
 
 map("n", "<Leader>u", ":UndotreeToggle | :UndotreeFocus <CR>", { noremap = true })
+-- Built-in undotree (nvim 0.12+), trial next to the mbbill/undotree plugin
+vim.keymap.set("n", "<Leader>U", function()
+	vim.cmd.packadd("nvim.undotree")
+	require("undotree").open()
+end, { desc = "Built-in undotree" })
 
 map("n", "<F8>", ":TagbarToggle jf <CR>", {})
 
